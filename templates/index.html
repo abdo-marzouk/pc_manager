@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>{{ title }}</title>
+
+    <!-- Pico.css: makes plain HTML tags look good with zero CSS classes -->
+    <link href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css" rel="stylesheet">
+    <!-- HTMX: lets buttons/forms call FastAPI endpoints without writing JS -->
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+<main class="container">
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+
+    <button hx-get="/health" hx-target="#health-out">Check Health</button>
+    <pre id="health-out">Click button to test...</pre>
+</main>
+</body>
+</html>
