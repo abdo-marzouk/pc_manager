@@ -50,6 +50,7 @@ A lightweight web app deployed on **TrueNAS SCALE** (Custom Docker App) to manag
 
 ### Existing Files
 - `app/main.py`
+- `app/db.py`, `app/db_models.py` (SQLAlchemy 2.0 layer; `db/` dir holds `pc_manager.db`)
 - `templates/index.html`
 - `pyproject.toml`, `uv.lock`, `.python-version`
 - `Dockerfile`, `.dockerignore`
@@ -60,9 +61,10 @@ A lightweight web app deployed on **TrueNAS SCALE** (Custom Docker App) to manag
 
 ### Phase 1: Device Registry, Status & Wake-On-LAN *(NEXT UP)*
 1. ~~`uv add wakeonlan`~~ — done 2026-12-04.
-2. Create `app/db.py` (SQLite via **SQLAlchemy 2.0** ORM, sync engine over built-in `sqlite3` driver, path from `DB_PATH` env var, `Base.metadata.create_all()` in FastAPI `lifespan`).
+2. Create `app/db.py` (SQLite via **SQLAlchemy 2.0** ORM, sync engine over built-in `sqlite3` driver, path from `DB_FILE_PATH` env var, `Base.metadata.create_all()` in FastAPI `lifespan`).
    - `devices` table: `id`, `name`, `lan_ip`, `tailscale_ip`, `mac_address`, `broadcast_ip`, `ssh_user`, `ssh_port`.
    - Decision (2026-12-04): ORM instead of raw `sqlite3` — schema grows to ~10 tables by Phase 1.5 (users/groups/RBAC). SQLAlchemy 2.0 chosen over SQLModel/Peewee/Tortoise. Sync engine + `check_same_thread=False` (FastAPI threadpool handles sync endpoints); Alembic deferred until first real schema change on a populated table.
+   - Done 2026-12-06: `app/db.py` (engine, `SessionLocal`, `init_db`, `engine_close`, `get_db`; `DB_FILE_PATH` env var, default `<project>/db/pc_manager.db`) + `app/db_models.py` (`Base`, `Device` with the 8 planned columns). Round-trip insert/read verified. Outstanding nits: create `db/` dir in `init_db` (`DB_FILE_PATH.parent.mkdir`), normalize `DB_FILE_PATH` to `Path`, add `db/*.db` to `.gitignore`.
 3. Create `app/network.py`:
    - Async TCP probe (`asyncio.open_connection(ip, ssh_port)` with `1.0s` timeout) for LAN + Tailscale via `asyncio.gather()`.
    - WOL sender (`wakeonlan.send_magic_packet`).

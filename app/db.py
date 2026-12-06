@@ -11,10 +11,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 db_dir_path = BASE_DIR / "db"
 default_db_file_path = db_dir_path / "pc_manager.db"
 
-DB_PATH = os.environ.get("DB_PATH", default_db_file_path)
+DB_FILE_PATH = Path(os.environ.get("DB_FILE_PATH", default_db_file_path))
 
 engine = create_engine(
-    url=f"sqlite:///{DB_PATH}",
+    url=f"sqlite:///{DB_FILE_PATH}",
     connect_args={"check_same_thread": False},
 )
 
@@ -22,6 +22,7 @@ SessionLocal = sessionmaker(engine)
 
 
 def init_db() -> None:
+    DB_FILE_PATH.parent.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(engine)
 
 def engine_close() -> None:
